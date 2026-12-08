@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>РГЗ, вариант 16 — запуск в Codespaces</title>
+  <style>
+    :root { color-scheme: light; --paper:#f7f7f2; --ink:#232823; --green:#24513b; --line:#d6ddd4; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:1rem/1.6 system-ui,sans-serif; }
+    main { max-width:860px; padding:2.5rem 1.25rem 4rem; margin:auto; }
+    header { border-bottom:2px solid var(--green); padding-bottom:1.2rem; }
+    h1 { margin:.25rem 0; font-size:clamp(2rem,6vw,3rem); line-height:1.12; }
+    h2 { margin:0 0 .75rem; line-height:1.2; color:var(--green); }
+    header p { margin:.6rem 0 0; }
+    nav, section { margin-top:1.5rem; padding:1.3rem; background:#fff; border:1px solid var(--line); border-radius:9px; }
+    nav ul { margin:.45rem 0 0; }
+    li + li { margin-top:.45rem; }
+    a { color:#1e5942; text-underline-offset:.2em; }
+    code { font: .9em/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    pre { overflow:auto; margin:0; padding:1rem; color:#f0f7f2; background:#23342b; border-radius:6px; }
+    .command { margin:.75rem 0 1.15rem; }
+    button { display:block; margin:0 0 .35rem auto; border:1px solid #6f8372; color:var(--green); background:#f7fbf7;
+      border-radius:5px; padding:.32rem .75rem; font:inherit; font-size:.85rem; cursor:pointer; }
+    button:focus-visible, a:focus-visible { outline:2px solid #24513b; outline-offset:3px; }
+    .evidence { border:1px dashed #9aa79d; border-radius:6px; margin:.65rem 0; padding:.7rem; background:#f7faf6; }
+    @media print { body,nav,section { background:#fff; } main { padding:0; } button { display:none; }
+      nav,section { border:0; padding:.4rem 0; } pre { white-space:pre-wrap; background:#fff; color:#111; border:1px solid #aaa; } }
+  </style>
+</head>
+<body>
+<main>
+<header>
+  <p>Разработка программных приложений · Вариант 16</p>
+  <h1>Запись к врачу</h1>
+  <p>Запуск в GitHub Codespaces и скриншоты для отчёта.</p>
+</header>
+
+<nav aria-label="Содержание">
+  <strong>Содержание</strong>
+  <ul>
+    <li><a href="#start">Запуск и проверка API</a></li>
+    <li><a href="#screenshots">Какие скриншоты нужны для отчёта</a></li>
+    <li><a href="#stop">Как остановить Codespace</a></li>
+  </ul>
+</nav>
+
+<section id="start">
+  <h2>Запуск и проверка API</h2>
+  <ol>
+    <li>Откройте репозиторий проекта на GitHub, выберите ветку <code>main</code> и нажмите <strong>Code → Codespaces → Create codespace on main</strong>. Откроется VS Code в браузере.</li>
+    <li>Выберите <strong>Terminal → New Terminal</strong>. Выполните блок команд в папке репозитория, где находится <code>compose.yaml</code>. Первая строка создаст пароль для учебной базы внутри Codespace при первом запуске.</li>
+  </ol>
+  <div class="command"><pre><code>[ -f .env ] || (umask 077 &amp;&amp; printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" &gt; .env)
+docker compose up -d --build &amp;&amp; python3 -m scripts.smoke_test
+docker compose ps -a</code></pre></div>
+  <p>Первый запуск займёт несколько минут. В терминале должна появиться строка <code>/health: 200, запись …: draft → in_review</code>. В списке контейнеров <code>migrate</code> завершится с кодом <code>0</code>, а <code>db</code> и <code>app</code> будут работать. Если <code>app</code> ещё показывает <code>health: starting</code>, подождите несколько секунд и повторите <code>docker compose ps -a</code>.</p>
+  <p>Для Swagger откройте вкладку <strong>Ports</strong>. Если порта <code>8000</code> ещё нет, нажмите <strong>Forward a Port</strong> и введите <code>8000</code>. Оставьте видимость <strong>Private</strong>. Откройте адрес из строки этого порта и добавьте к нему <code>/docs</code>. На экране появится список операций API, включая <code>GET /health</code>.</p>
+  <p><a href="https://docs.github.com/en/codespaces/developing-in-a-codespace/creating-a-codespace-for-a-repository?tool=webui">Создание Codespace</a> · <a href="https://docs.github.com/en/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace">Проброс порта</a></p>
+</section>
+
+<section id="screenshots">
+  <h2>Какие скриншоты нужны для отчёта</h2>
+  <ol>
+    <li><strong>GitHub отклонил прямую отправку в <code>main</code>.</strong> Сделайте кадр вывода терминала, где видны команда <code>git push</code> и сообщение GitHub о защите ветки.</li>
+    <li><strong>Pull request с ошибкой нельзя слить.</strong> На вкладке <strong>Conversation</strong> тестового PR захватите красную проверку <code>test</code> и сообщение о блокировке слияния в одном кадре.</li>
+    <li><strong>После исправления pull request слит, развёртывание прошло.</strong> На странице того же PR захватите статус <strong>Merged</strong>. В <strong>Actions</strong> откройте связанный запуск на <code>main</code> и захватите зелёную стадию <code>deploy</code>. Эти два кадра относятся к одной проверке.</li>
+  </ol>
+  <div class="evidence">Если нужен дополнительный кадр запуска, снимите терминал Codespaces со строкой <code>/health: 200</code> и выводом <code>docker compose ps -a</code>.</div>
+</section>
+
+<section id="stop">
+  <h2>Как остановить Codespace</h2>
+  <div class="command"><pre><code>docker compose down</code></pre></div>
+  <p>Затем откройте <a href="https://github.com/codespaces">список Codespaces</a> и выберите <strong>Stop codespace</strong> в меню своего окружения.</p>
+</section>
+</main>
+<script>
+  document.querySelectorAll(".command").forEach((block) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Копировать";
+    const code = block.querySelector("code");
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        button.textContent = "Скопировано";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        button.textContent = "Выделено — нажмите Ctrl/Cmd+C";
+      }
+      window.setTimeout(() => { button.textContent = "Копировать"; }, 2300);
+    });
+    block.prepend(button);
+  });
+</script>
+</body>
+</html>
