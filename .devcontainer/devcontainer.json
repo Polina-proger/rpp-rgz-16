@@ -1,0 +1,11 @@
+{
+  "name": "Запись к врачу",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
+  },
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {"label": "Запись к врачу"}
+  }
+}
